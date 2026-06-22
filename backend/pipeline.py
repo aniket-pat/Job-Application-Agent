@@ -9,15 +9,20 @@ Usage:
 
 import argparse
 import sys
+import os
 import yaml
 from typing import List
 from adapters import get_adapter
 from adapters.base import Job
 
+_HERE = os.path.dirname(os.path.abspath(__file__))
+
 DEFAULT_KEYWORDS = ["devops", "platform", "infrastructure", "sre", "site reliability", "cloud"]
 
 
-def load_companies(path: str = "companies.yaml") -> List[dict]:
+def load_companies(path: str = None) -> List[dict]:
+    if path is None:
+        path = os.path.join(_HERE, "companies.yaml")
     with open(path) as f:
         data = yaml.safe_load(f)
     return data.get("companies", [])
