@@ -1,0 +1,95 @@
+# Job pipeline company configurations.
+# status: confirmed  → adapter tested live, returns real jobs
+# status: todo       → needs DevTools verification before adding config
+
+companies:
+
+  - name: Apple
+    type: html_scrape
+    status: confirmed
+    base_url: "https://jobs.apple.com"
+    url: "https://jobs.apple.com/en-us/search"
+    keyword_param: "search"
+    query_params:
+      location: "united-states-USA"
+    selectors:
+      job_card: "div.job-list-item"
+      title: "h3 a"
+      location: "span.table--advanced-search__location-sub"
+      team: "span.team-name"
+      link: "h3 a"
+
+  - name: NVIDIA
+    type: workday
+    status: confirmed
+    tenant: nvidia
+    wd_instance: wd5
+    site: NVIDIAExternalCareerSite
+
+  - name: AMD
+    type: json_api
+    status: confirmed
+    url: "https://careers.amd.com/api/jobs"
+    method: GET
+    keyword_param: "keywords"
+    # No location filter — include global results, filter by keyword
+    jobs_path: "jobs"
+    # Each item is wrapped: {"data": {...}}; underlying ATS is iCIMS
+    field_map:
+      title: "data.title"
+      location: "data.short_location"
+      team: "data.category.0"
+      description: "data.description"
+      url: "data.slug"
+    base_url: "https://careers.amd.com/careers-home/jobs/"
+
+  - name: SpaceX
+    type: greenhouse
+    status: confirmed
+    board: spacex
+    # Greenhouse API fetches all jobs and filters client-side — no server-side keyword search
+
+  - name: Microsoft
+    type: todo
+    status: todo
+    notes: >
+      careers.microsoft.com — uses Eightfold (vscdn.net CDN). Page is client-side rendered;
+      all attempted API paths return HTML. To find the real API: open Chrome DevTools → Network
+      tab → filter XHR → search 'devops' on the careers page → look for a request to
+      /api/apply/v2/jobs or similar. The request body/params will reveal the exact endpoint.
+
+  - name: Google
+    type: todo
+    status: todo
+    notes: >
+      careers.google.com — large SPA (~1.2MB JS bundle). No accessible API found via static
+      inspection. To find: open Chrome DevTools → Network tab → filter Fetch/XHR → search
+      'devops site engineer' on the page → a POST or GET request will appear with job data.
+      The base URL is likely under www.google.com/about/careers/applications/.
+
+  - name: Tesla
+    type: todo
+    status: todo
+    notes: >
+      www.tesla.com/careers — returns 403 on all requests including with session cookies.
+      Likely using Cloudflare bot protection. Options: (1) try in a browser with DevTools
+      to capture the actual API call, (2) check if they have a Greenhouse/Lever public board
+      under a different name — try api.greenhouse.io/v1/boards/tesla/jobs.
+
+  - name: HRT
+    type: todo
+    status: todo
+    notes: >
+      hudsonrivertrading.com — only links to greenhouse.io/hrttalentcommunity which has 3
+      talent-community (not engineering) jobs. HRT likely does not list all roles publicly.
+      Check: (1) boards.greenhouse.io/hrt directly in a browser, (2) their LinkedIn page
+      for current openings, (3) ask recruiter contacts directly. Low automation potential.
+
+  - name: Citadel
+    type: todo
+    status: todo
+    notes: >
+      citadel.com — returns 403 on all requests. Not found on Greenhouse or Lever under
+      common board names. Try: (1) visiting citadel.com/careers in a browser and checking
+      Network tab for the ATS platform, (2) boards.greenhouse.io/citadel or
+      boards.greenhouse.io/citadelsecurities, (3) their LinkedIn jobs page.
